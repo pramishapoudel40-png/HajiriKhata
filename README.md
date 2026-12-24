@@ -64,8 +64,9 @@ A full-stack, responsive, and secure **College Attendance Management System** bu
    ```
 2. Start **Apache** and **MySQL** from the XAMPP Control Panel.
 3. Open phpMyAdmin (`http://localhost/phpmyadmin/`) or MySQL CLI.
-4. Import the provided [`schema.sql`](file:///C:/xampp/htdocs/Attendence%20System/schema.sql) file. It will automatically create the `attendance_db` database and seed sample data.
-5. Open your web browser and navigate to:
+4. For the initial setup, import [`schema.sql`](schema.sql). It creates `attendance_db` and seeds sample data.
+5. To import the latest database state shared through Git, import [`database_export.sql`](database_export.sql) instead.
+6. Open your web browser and navigate to:
    ```
    http://localhost/Attendence%20System/
    ```
