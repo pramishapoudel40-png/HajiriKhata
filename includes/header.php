@@ -84,7 +84,7 @@ $page_title = $page_title ?? 'Dashboard';
                 </li>
                 <li class="nav-item">
                     <a href="<?= BASE_URL ?>admin/subjects.php" class="nav-link <?= $current_page === 'subjects.php' ? 'active' : '' ?>">
-                        <i class="bi bi-book"></i> Subjects / Courses
+                        <i class="bi bi-book"></i> Subjects
                     </a>
                 </li>
 
@@ -107,6 +107,13 @@ $page_title = $page_title ?? 'Dashboard';
                 <li class="nav-item">
                     <a href="<?= BASE_URL ?>admin/assign_teachers.php" class="nav-link <?= $current_page === 'assign_teachers.php' ? 'active' : '' ?>">
                         <i class="bi bi-person-gear"></i> Assign Teachers
+                    </a>
+                </li>
+
+                <li class="nav-heading">Logbook</li>
+                <li class="nav-item">
+                    <a href="<?= BASE_URL ?>work_plans.php" class="nav-link <?= $current_page === 'work_plans.php' ? 'active' : '' ?>">
+                        <i class="bi bi-journal-check"></i> Logbook
                     </a>
                 </li>
 
@@ -139,6 +146,11 @@ $page_title = $page_title ?? 'Dashboard';
                         <i class="bi bi-file-earmark-spreadsheet"></i> Subject Summaries
                     </a>
                 </li>
+                <li class="nav-item">
+                    <a href="<?= BASE_URL ?>work_plans.php" class="nav-link <?= $current_page === 'work_plans.php' ? 'active' : '' ?>">
+                        <i class="bi bi-journal-check"></i> Logbook
+                    </a>
+                </li>
 
             <?php elseif ($role === 'student'): ?>
                 <li class="nav-heading">Student Portal</li>
@@ -150,6 +162,11 @@ $page_title = $page_title ?? 'Dashboard';
                 <li class="nav-item">
                     <a href="<?= BASE_URL ?>student/history.php" class="nav-link <?= $current_page === 'history.php' ? 'active' : '' ?>">
                         <i class="bi bi-clock-history"></i> Attendance History
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="<?= BASE_URL ?>work_plans.php" class="nav-link <?= $current_page === 'work_plans.php' ? 'active' : '' ?>">
+                        <i class="bi bi-journal-check"></i> Logbook
                     </a>
                 </li>
             <?php endif; ?>

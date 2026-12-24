@@ -16,7 +16,7 @@ if (!defined('BASE_URL')) {
     $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
     $project_root = realpath(__DIR__ . '/..');
     $document_root = realpath($_SERVER['DOCUMENT_ROOT'] ?? '');
-    $project_path = '';
+    $project_path = null;
 
     if ($project_root && $document_root) {
         $project_root_url = str_replace('\\', '/', $project_root);
@@ -27,7 +27,7 @@ if (!defined('BASE_URL')) {
         }
     }
 
-    if ($project_path === '') {
+    if ($project_path === null) {
         $project_path = '/' . basename($project_root ?: dirname(__DIR__));
     }
 
@@ -69,14 +69,9 @@ function getDBConnection(): PDO {
         try {
             $pdo = new PDO($dsn, DB_USER, DB_PASS, $options);
         } catch (PDOException $e) {
-            // Friendly error handling if database isn't imported yet
-            die("<div style='font-family: sans-serif; padding: 30px; margin: 50px auto; max-width: 600px; border: 1px solid #f5c6cb; background-color: #f8d7da; color: #721c24; border-radius: 8px;'>
-                <h3 style='margin-top:0;'>Database Connection Error</h3>
-                <p>Could not connect to the database <strong>" . htmlspecialchars(DB_NAME) . "</strong>.</p>
-                <p><strong>Details:</strong> " . htmlspecialchars($e->getMessage()) . "</p>
-                <hr style='border-top: 1px solid #f5c6cb;'>
-                <p style='font-size: 0.9em; margin-bottom: 0;'><strong>Quick Fix:</strong> Please make sure MySQL is running in XAMPP and import <code>schema.sql</code> via phpMyAdmin or MySQL CLI.</p>
-            </div>");
+            error_log('Database connection failed: ' . $e->getMessage());
+            http_response_code(500);
+            exit('Database connection failed. Please check the server configuration.');
         }
     }
 

@@ -123,7 +123,7 @@ require_once __DIR__ . '/../includes/header.php';
         <div class="card-body">
             <form action="view_attendance.php" method="GET" class="row g-3 align-items-end">
                 <div class="col-md-5">
-                    <label class="form-label fw-semibold small">Choose Course / Subject:</label>
+                    <label class="form-label fw-semibold small">Choose Subject:</label>
                     <select name="subject_id" class="form-select" onchange="this.form.submit()">
                         <?php foreach ($assigned_subjects as $s): ?>
                             <option value="<?= $s['id'] ?>" <?= $s['id'] == $selected_subject_id ? 'selected' : '' ?>>

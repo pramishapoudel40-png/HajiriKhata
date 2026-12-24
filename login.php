@@ -32,11 +32,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 // Prevent Session Fixation
                 session_regenerate_id(true);
 
-                $_SESSION['user_id']       = $user['id'];
+                $_SESSION['user_id']       = (int)$user['id'];
                 $_SESSION['username']      = $user['username'];
                 $_SESSION['full_name']     = $user['full_name'];
                 $_SESSION['email']         = $user['email'];
-                $_SESSION['role']          = $user['role'];
+                $_SESSION['role']          = strtolower(trim($user['role']));
                 $_SESSION['department_id'] = $user['department_id'];
                 $_SESSION['roll_no']       = $user['roll_no'];
 
@@ -117,7 +117,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <div class="d-inline-flex align-items-center justify-content-center bg-white bg-opacity-25 rounded-circle p-3 mb-2">
             <i class="bi bi-mortarboard-fill fs-2"></i>
         </div>
-        <h4 class="fw-bold mb-1">HajariKhata</h4>
+        <h4 class="fw-bold mb-1">HajiriKhata</h4>
         <p class="small text-white-50 mb-0">College Attendance Management System</p>
     </div>
 

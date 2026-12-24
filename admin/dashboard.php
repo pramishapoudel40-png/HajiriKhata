@@ -105,7 +105,7 @@ require_once __DIR__ . '/../includes/header.php';
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
         <div>
             <h3 class="fw-bold text-slate-900 mb-1">Admin Control Center</h3>
-            <p class="text-muted mb-0">Overview of college departments, courses, teachers, students, and attendance metrics.</p>
+            <p class="text-muted mb-0">Overview of college departments, subjects, teachers, students, and attendance metrics.</p>
         </div>
         <div class="d-flex gap-2">
             <a href="<?= BASE_URL ?>admin/reports.php" class="btn btn-outline-primary">
@@ -153,7 +153,7 @@ require_once __DIR__ . '/../includes/header.php';
             <div class="card card-stat p-3 h-100">
                 <div class="d-flex align-items-center justify-content-between">
                     <div>
-                        <span class="text-muted small fw-semibold text-uppercase">Subjects / Courses</span>
+                        <span class="text-muted small fw-semibold text-uppercase">Subjects</span>
                         <h3 class="fw-bold my-1 text-slate-800"><?= $total_subjects ?></h3>
                         <a href="<?= BASE_URL ?>admin/subjects.php" class="text-info text-decoration-none small">Manage Subjects &rarr;</a>
                     </div>

@@ -255,7 +255,7 @@ require_once __DIR__ . '/../includes/header.php';
             </div>
             <div class="modal-body">
                 <p>Are you sure you want to delete the department <strong id="delete_dept_name" class="text-danger"></strong>?</p>
-                <p class="small text-muted mb-0">This may affect any subjects or courses registered under this department.</p>
+                <p class="small text-muted mb-0">This may affect any subjects registered under this department.</p>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>

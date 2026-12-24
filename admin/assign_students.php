@@ -127,7 +127,7 @@ require_once __DIR__ . '/../includes/header.php';
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
         <div>
             <h3 class="fw-bold text-slate-900 mb-1">Student Enrollment Manager</h3>
-            <p class="text-muted mb-0">Enroll and manage student rosters for specific courses and subjects.</p>
+            <p class="text-muted mb-0">Enroll students in subjects and manage their class rosters.</p>
         </div>
     </div>
 
@@ -136,7 +136,7 @@ require_once __DIR__ . '/../includes/header.php';
         <div class="card-body">
             <form method="GET" action="assign_students.php" class="row g-3 align-items-center">
                 <div class="col-md-8">
-                    <label class="form-label fw-semibold text-secondary small">Select Course / Subject:</label>
+                    <label class="form-label fw-semibold text-secondary small">Select Subject:</label>
                     <select name="subject_id" class="form-select form-select-lg" onchange="this.form.submit()">
                         <?php foreach ($subjects as $s): ?>
                             <option value="<?= $s['id'] ?>" <?= $s['id'] == $subject_id ? 'selected' : '' ?>>

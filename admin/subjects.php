@@ -1,6 +1,6 @@
 <?php
 /**
- * Subjects / Courses Management (CRUD)
+ * Subjects Management (CRUD)
  * College Attendance Management System
  */
 
@@ -147,8 +147,8 @@ require_once __DIR__ . '/../includes/header.php';
 <div class="container-fluid px-0">
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
         <div>
-            <h3 class="fw-bold text-slate-900 mb-1">Subjects & Courses</h3>
-            <p class="text-muted mb-0">Create courses, set credit hours, and assign to departments and semesters.</p>
+            <h3 class="fw-bold text-slate-900 mb-1">Subjects</h3>
+            <p class="text-muted mb-0">Create subjects, set credit hours, and assign them to departments and semesters.</p>
         </div>
         <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addSubjectModal">
             <i class="bi bi-plus-lg me-1"></i> Add New Subject

@@ -7,6 +7,8 @@ USE `attendance_db`;
 -- Drop existing tables in reverse dependency order if resetting
 SET FOREIGN_KEY_CHECKS = 0;
 DROP TABLE IF EXISTS `attendance`;
+DROP TABLE IF EXISTS `logbook_entries`;
+DROP TABLE IF EXISTS `annual_work_plans`;
 DROP TABLE IF EXISTS `subject_teacher`;
 DROP TABLE IF EXISTS `subject_student`;
 DROP TABLE IF EXISTS `subjects`;
@@ -101,6 +103,39 @@ CREATE TABLE `attendance` (
     FOREIGN KEY (`student_id`) REFERENCES `users`(`id`) ON DELETE CASCADE,
     FOREIGN KEY (`subject_id`) REFERENCES `subjects`(`id`) ON DELETE CASCADE,
     FOREIGN KEY (`teacher_id`) REFERENCES `users`(`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 8. Annual Work Plans
+CREATE TABLE `annual_work_plans` (
+    `id` INT AUTO_INCREMENT PRIMARY KEY,
+    `teacher_id` INT NOT NULL,
+    `academic_year` VARCHAR(20) NOT NULL,
+    `title` VARCHAR(150) NOT NULL,
+    `objectives` TEXT NOT NULL,
+    `planned_activities` TEXT NOT NULL,
+    `status` ENUM('pending', 'approved', 'rejected') NOT NULL DEFAULT 'pending',
+    `admin_feedback` TEXT NULL,
+    `reviewed_by` INT NULL,
+    `reviewed_at` DATETIME NULL,
+    `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 9. Logbook Entries
+CREATE TABLE `logbook_entries` (
+    `id` INT AUTO_INCREMENT PRIMARY KEY,
+    `plan_id` INT NOT NULL,
+    `teacher_id` INT NOT NULL,
+    `activity_date` DATE NOT NULL,
+    `activity_title` VARCHAR(150) NOT NULL,
+    `description` TEXT NOT NULL,
+    `outcome` TEXT NULL,
+    `status` ENUM('pending', 'approved', 'rejected') NOT NULL DEFAULT 'pending',
+    `admin_feedback` TEXT NULL,
+    `reviewed_by` INT NULL,
+    `reviewed_at` DATETIME NULL,
+    `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (`plan_id`) REFERENCES `annual_work_plans`(`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ==========================================================

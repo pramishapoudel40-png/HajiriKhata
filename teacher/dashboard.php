@@ -112,7 +112,7 @@ require_once __DIR__ . '/../includes/header.php';
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
         <div>
             <h3 class="fw-bold text-slate-900 mb-1">Welcome back, <?= e($user['full_name']) ?>!</h3>
-            <p class="text-muted mb-0">Manage course attendances, conduct new roll calls, and monitor student participation.</p>
+            <p class="text-muted mb-0">Manage subject attendance, conduct new roll calls, and monitor student participation.</p>
         </div>
         <div>
             <a href="take_attendance.php" class="btn btn-primary shadow-sm px-3 py-2">
@@ -129,7 +129,7 @@ require_once __DIR__ . '/../includes/header.php';
                     <div>
                         <span class="text-muted small fw-semibold text-uppercase">Assigned Subjects</span>
                         <h3 class="fw-bold my-1 text-slate-800"><?= count($assigned_subjects) ?></h3>
-                        <span class="text-muted small">Active Teaching Courses</span>
+                        <span class="text-muted small">Active Teaching Subjects</span>
                     </div>
                     <div class="stat-icon bg-primary-subtle text-primary">
                         <i class="bi bi-journal-check"></i>

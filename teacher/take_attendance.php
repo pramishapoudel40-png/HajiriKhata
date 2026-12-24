@@ -196,7 +196,7 @@ require_once __DIR__ . '/../includes/header.php';
             <div class="card-body">
                 <form action="take_attendance.php" method="GET" class="row g-3 align-items-end">
                     <div class="col-md-5">
-                        <label class="form-label fw-semibold small">Subject / Course <span class="text-danger">*</span></label>
+                        <label class="form-label fw-semibold small">Subject <span class="text-danger">*</span></label>
                         <select name="subject_id" class="form-select" onchange="this.form.submit()">
                             <?php foreach ($assigned_subjects as $s): ?>
                                 <option value="<?= $s['id'] ?>" <?= $s['id'] == $selected_subject_id ? 'selected' : '' ?>>
@@ -289,7 +289,7 @@ require_once __DIR__ . '/../includes/header.php';
                                         <th style="width: 120px;">Roll No</th>
                                         <th>Student Details</th>
                                         <th style="width: 320px;" class="text-center">Attendance Status</th>
-                                        <th style="width: 250px;">Remarks (Optional)</th>
+                                        <th style="width: 250px;">Remarks</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -356,7 +356,7 @@ require_once __DIR__ . '/../includes/header.php';
                                                 <input type="text" 
                                                     name="remarks[<?= $sid ?>]" 
                                                     class="form-control form-control-sm" 
-                                                    placeholder="e.g. Leave, Late 10m" 
+                                                    placeholder=" " 
                                                     value="<?= e($current_remark) ?>"
                                                     <?= $is_locked ? 'disabled' : '' ?>>
                                             </td>
