@@ -137,10 +137,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <label for="login_input" class="form-label fw-semibold text-secondary small">Email or Username</label>
                 <div class="input-group">
                     <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-person"></i></span>
-                    <input type="text" class="form-control border-start-0 ps-0" id="login_input" name="login_input" value="<?= e($login_input) ?>" placeholder="e.g. admin@college.edu" required autofocus>
+                    <input type="text" class="form-control border-start-0 ps-0" id="login_input" name="login_input" value="<?= e($login_input) ?>" placeholder="Email or Username" required autofocus>
                 </div>
             </div>
-
             <div class="mb-4">
                 <label for="password" class="form-label fw-semibold text-secondary small">Password</label>
                 <div class="input-group">
