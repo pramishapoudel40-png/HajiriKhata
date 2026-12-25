@@ -36,13 +36,13 @@ if (!defined('BASE_URL')) {
 
     define('BASE_URL', $protocol . $host . $project_path . '/');
 }
+if (!defined('APP_TIMEZONE')) {
+    define('APP_TIMEZONE', 'Asia/Kathmandu');
+}
+date_default_timezone_set(APP_TIMEZONE);
 if (!defined('ATTENDANCE_THRESHOLD')) {
     define('ATTENDANCE_THRESHOLD', 75.0); // 75% minimum required attendance
 }
-if (!defined('ATTENDANCE_EDIT_HOURS')) {
-    define('ATTENDANCE_EDIT_HOURS', 24); // 24 hours edit limit for teachers
-}
-
 // Database Credentials
 define('DB_HOST', '127.0.0.1');
 define('DB_PORT', '3306');
@@ -68,6 +68,8 @@ function getDBConnection(): PDO {
 
         try {
             $pdo = new PDO($dsn, DB_USER, DB_PASS, $options);
+            $timezone_offset = (new DateTimeImmutable('now', new DateTimeZone(APP_TIMEZONE)))->format('P');
+            $pdo->exec('SET time_zone = ' . $pdo->quote($timezone_offset));
         } catch (PDOException $e) {
             error_log('Database connection failed: ' . $e->getMessage());
             http_response_code(500);

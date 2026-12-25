@@ -123,6 +123,11 @@ $page_title = $page_title ?? 'Dashboard';
                         <i class="bi bi-bar-chart-line"></i> Attendance Reports
                     </a>
                 </li>
+                <li class="nav-item">
+                    <a href="<?= BASE_URL ?>admin/attendance_changes.php" class="nav-link <?= $current_page === 'attendance_changes.php' ? 'active' : '' ?>">
+                        <i class="bi bi-clipboard2-check"></i> Attendance Change Requests
+                    </a>
+                </li>
 
             <?php elseif ($role === 'teacher'): ?>
                 <li class="nav-heading">Teacher Portal</li>
@@ -138,7 +143,7 @@ $page_title = $page_title ?? 'Dashboard';
                 </li>
                 <li class="nav-item">
                     <a href="<?= BASE_URL ?>teacher/edit_attendance.php" class="nav-link <?= $current_page === 'edit_attendance.php' ? 'active' : '' ?>">
-                        <i class="bi bi-pencil-square"></i> Edit Past Records
+                        <i class="bi bi-pencil-square"></i> Request Attendance Changes
                     </a>
                 </li>
                 <li class="nav-item">

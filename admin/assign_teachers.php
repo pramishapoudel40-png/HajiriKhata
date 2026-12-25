@@ -1,7 +1,7 @@
 <?php
 /**
  * Teacher-to-Subject Assignment Manager
- * College Attendance Management System
+ * College Attendence Management System
  */
 
 $page_title = "Teacher Subject Assignments";

@@ -125,18 +125,3 @@ function verify_csrf_token(?string $token): bool {
 function csrf_input(): string {
     return '<input type="hidden" name="csrf_token" value="' . htmlspecialchars(generate_csrf_token()) . '">';
 }
-
-/**
- * Check if an attendance record is within the editable window (24 hours or Admin bypass)
- * @param string $created_at Timestamp
- * @param bool $is_admin
- * @return bool
- */
-function can_edit_attendance(string $created_at, bool $is_admin = false): bool {
-    if ($is_admin) {
-        return true;
-    }
-    $created_timestamp = strtotime($created_at);
-    $diff_hours = (time() - $created_timestamp) / 3600;
-    return $diff_hours <= ATTENDANCE_EDIT_HOURS;
-}

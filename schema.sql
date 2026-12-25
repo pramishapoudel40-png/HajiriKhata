@@ -6,6 +6,7 @@ USE `attendance_db`;
 
 -- Drop existing tables in reverse dependency order if resetting
 SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS `attendance_change_requests`;
 DROP TABLE IF EXISTS `attendance`;
 DROP TABLE IF EXISTS `logbook_entries`;
 DROP TABLE IF EXISTS `annual_work_plans`;
@@ -107,7 +108,28 @@ CREATE TABLE `attendance` (
     FOREIGN KEY (`teacher_id`) REFERENCES `users`(`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- 8. Annual Work Plans
+-- 8. Attendance Change Requests
+CREATE TABLE `attendance_change_requests` (
+    `id` INT AUTO_INCREMENT PRIMARY KEY,
+    `teacher_id` INT NOT NULL,
+    `subject_id` INT NOT NULL,
+    `attendance_date` DATE NOT NULL,
+    `time_slot` VARCHAR(50) NOT NULL,
+    `reason` TEXT NOT NULL,
+    `requested_changes` LONGTEXT NOT NULL,
+    `status` ENUM('pending', 'approved', 'rejected') NOT NULL DEFAULT 'pending',
+    `admin_feedback` TEXT NULL,
+    `reviewed_by` INT NULL,
+    `reviewed_at` DATETIME NULL,
+    `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX `idx_attendance_change_status` (`status`, `created_at`),
+    INDEX `idx_attendance_change_session` (`subject_id`, `attendance_date`, `time_slot`),
+    FOREIGN KEY (`teacher_id`) REFERENCES `users`(`id`) ON DELETE CASCADE,
+    FOREIGN KEY (`subject_id`) REFERENCES `subjects`(`id`) ON DELETE CASCADE,
+    FOREIGN KEY (`reviewed_by`) REFERENCES `users`(`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 9. Annual Work Plans
 CREATE TABLE `annual_work_plans` (
     `id` INT AUTO_INCREMENT PRIMARY KEY,
     `teacher_id` INT NOT NULL,
@@ -123,7 +145,7 @@ CREATE TABLE `annual_work_plans` (
     `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- 9. Logbook Entries
+-- 10. Logbook Entries
 CREATE TABLE `logbook_entries` (
     `id` INT AUTO_INCREMENT PRIMARY KEY,
     `plan_id` INT NOT NULL,

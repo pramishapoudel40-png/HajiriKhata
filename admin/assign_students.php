@@ -1,7 +1,7 @@
 <?php
 /**
  * Student-to-Subject Enrollment Manager
- * College Attendance Management System
+ * College Attendence Management System
  */
 
 $page_title = "Subject Enrollment";

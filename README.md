@@ -23,19 +23,18 @@ A full-stack, responsive, and secure **College Attendance Management System** bu
   - Filter attendance by Subject, Department, Student, Status, and Date Range.
   - One-click **CSV Export** with UTF-8 BOM Excel compatibility.
   - Print-ready and PDF-friendly attendance summary sheets.
+- **Attendance Change Requests**: Review teacher-submitted requests before any saved attendance is changed.
 
 ---
 
 ### 2. 👨‍🏫 Teacher / Faculty Module
 - **Instructor Dashboard**: Overview of assigned subjects, total enrolled students, and recent class sessions.
 - **Interactive Attendance Sheet (`take_attendance.php`)**:
-  - Dynamic subject selector, date picker, and time slot dropdown.
+  - Dynamic subject selector, current-date picker, and time slot dropdown.
   - **Quick Action Bar**: "Mark All Present", "Mark All Late", "Mark All Absent" buttons.
   - Status toggle buttons (Present, Late, Absent) per student with custom remarks.
-  - Automatic updates via database transaction (`ON DUPLICATE KEY UPDATE`).
-- **24-Hour Edit Restriction**:
-  - Teachers can edit marked attendance within **24 hours** of creation.
-  - Sessions older than 24 hours are locked automatically to preserve record integrity.
+  - Teachers can record each subject/time-slot attendance once, for the current date and only during that slot's actual time.
+  - Saved attendance is read-only to teachers. Corrections are submitted with a reason and only applied after admin approval.
 - **Subject-Level Analytics (`view_attendance.php`)**:
   - Cumulative attendance percentage per student with shortage warnings (< 75%).
   - Export subject records directly to CSV.
@@ -68,7 +67,8 @@ A full-stack, responsive, and secure **College Attendance Management System** bu
 4. For the initial setup, import [`schema.sql`](schema.sql). It creates `attendance_db` and seeds sample data.
 5. To import the latest database state shared through Git, import [`database_export.sql`](database_export.sql) instead.
 6. If upgrading an existing database, back it up and import [`migrations/add_student_semester.sql`](migrations/add_student_semester.sql) once.
-7. Open your web browser and navigate to:
+7. After either database import, run [`attendance_approval_migration.sql`](attendance_approval_migration.sql) once in phpMyAdmin or the MySQL CLI. It is safe to run when the table already exists.
+8. Open your web browser and navigate to:
    ```
    http://localhost/Attendence%20System/
    ```
@@ -132,13 +132,14 @@ Attendence System/
 │   ├── assign_students.php     # Student enrollment management
 │   ├── assign_teachers.php     # Teacher course assignments
 │   ├── reports.php             # Filterable attendance reports
+│   ├── attendance_changes.php  # Admin review of attendance correction requests
 │   └── export.php              # CSV exporter
 ├── migrations/
 │   └── add_student_semester.sql # Upgrade existing databases with student semester assignment
 ├── teacher/
 │   ├── dashboard.php           # Teacher summary & quick actions
 │   ├── take_attendance.php     # Interactive roll call sheet with quick toggles
-│   ├── edit_attendance.php     # Past attendance editor (24-hour window)
+│   ├── edit_attendance.php     # Past attendance sessions and change requests
 │   └── view_attendance.php     # Subject attendance breakdown & student rates
 ├── student/
 │   ├── dashboard.php           # Student attendance overview & threshold warnings
@@ -152,6 +153,6 @@ Attendence System/
 ├── login.php                   # Unified login page with demo autofill
 ├── logout.php                  # Secure session logout
 ├── schema.sql                  # Database schema & sample seed data
+├── attendance_approval_migration.sql # Upgrade existing databases for approval workflow
 └── README.md                   # Documentation & setup guide
 ```
->>>>>>> d8383c6 (Commit)

@@ -4,7 +4,7 @@
  * College Attendance Management System
  */
 
-$page_title = "Edit Past Attendance";
+$page_title = "Request Attendance Changes";
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/helpers.php';
@@ -80,8 +80,8 @@ require_once __DIR__ . '/../includes/header.php';
 <div class="container-fluid px-0">
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
         <div>
-            <h3 class="fw-bold text-slate-900 mb-1">Edit Past Attendance Sessions</h3>
-            <p class="text-muted mb-0">Review past attendance logs. Records within 24 hours of creation can be adjusted.</p>
+            <h3 class="fw-bold text-slate-900 mb-1">Request Attendance Changes</h3>
+            <p class="text-muted mb-0">Submitted attendance is locked. Open a session to submit a correction request for admin approval.</p>
         </div>
         <a href="take_attendance.php" class="btn btn-primary">
             <i class="bi bi-plus-lg me-1"></i> New Roll Call
@@ -130,7 +130,7 @@ require_once __DIR__ . '/../includes/header.php';
     <div class="card shadow-sm">
         <div class="card-header bg-white d-flex justify-content-between align-items-center">
             <span class="fw-bold"><i class="bi bi-calendar2-week text-primary me-2"></i>Attendance Sessions Log (<?= count($sessions) ?>)</span>
-            <span class="badge bg-light text-muted border">Edit Window: <?= ATTENDANCE_EDIT_HOURS ?> Hours</span>
+            <span class="badge bg-light text-muted border">Admin approval required for all corrections</span>
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
@@ -144,7 +144,7 @@ require_once __DIR__ . '/../includes/header.php';
                             <th>Present</th>
                             <th>Late</th>
                             <th>Absent</th>
-                            <th>Edit Status</th>
+                            <th>Correction Status</th>
                             <th class="text-end">Action</th>
                         </tr>
                     </thead>
@@ -154,9 +154,7 @@ require_once __DIR__ . '/../includes/header.php';
                                 <td colspan="9" class="text-center py-4 text-muted">No attendance sessions found matching the filter criteria.</td>
                             </tr>
                         <?php else: ?>
-                            <?php foreach ($sessions as $sess): 
-                                $editable = can_edit_attendance($sess['created_at']);
-                            ?>
+                            <?php foreach ($sessions as $sess): ?>
                                 <tr>
                                     <td><span class="badge bg-light text-dark border"><?= format_date($sess['attendance_date']) ?></span></td>
                                     <td><small class="text-muted"><i class="bi bi-clock me-1"></i><?= e($sess['time_slot']) ?></small></td>
@@ -165,27 +163,11 @@ require_once __DIR__ . '/../includes/header.php';
                                     <td><span class="text-success fw-bold"><?= $sess['present_count'] ?></span></td>
                                     <td><span class="text-warning fw-bold"><?= $sess['late_count'] ?></span></td>
                                     <td><span class="text-danger fw-bold"><?= $sess['absent_count'] ?></span></td>
-                                    <td>
-                                        <?php if ($editable): ?>
-                                            <span class="badge bg-success-subtle text-success border border-success-subtle">
-                                                <i class="bi bi-unlock me-1"></i>Editable
-                                            </span>
-                                        <?php else: ?>
-                                            <span class="badge bg-secondary-subtle text-secondary border" title="Passed 24h limit">
-                                                <i class="bi bi-lock-fill me-1"></i>Locked (>24h)
-                                            </span>
-                                        <?php endif; ?>
-                                    </td>
+                                    <td><span class="badge bg-info-subtle text-info border"><i class="bi bi-shield-check me-1"></i>Admin approval required</span></td>
                                     <td class="text-end">
-                                        <?php if ($editable): ?>
-                                            <a href="take_attendance.php?subject_id=<?= $sess['subject_id'] ?>&attendance_date=<?= $sess['attendance_date'] ?>&time_slot=<?= urlencode($sess['time_slot']) ?>" class="btn btn-sm btn-primary">
-                                                <i class="bi bi-pencil me-1"></i> Edit Records
-                                            </a>
-                                        <?php else: ?>
-                                            <a href="take_attendance.php?subject_id=<?= $sess['subject_id'] ?>&attendance_date=<?= $sess['attendance_date'] ?>&time_slot=<?= urlencode($sess['time_slot']) ?>" class="btn btn-sm btn-light border text-muted">
-                                                <i class="bi bi-eye me-1"></i> View Only
-                                            </a>
-                                        <?php endif; ?>
+                                        <a href="take_attendance.php?subject_id=<?= $sess['subject_id'] ?>&attendance_date=<?= $sess['attendance_date'] ?>&time_slot=<?= urlencode($sess['time_slot']) ?>" class="btn btn-sm btn-primary">
+                                            <i class="bi bi-pencil-square me-1"></i> Review / Request Change
+                                        </a>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>

@@ -214,7 +214,7 @@ require_once __DIR__ . '/../includes/header.php';
         <div class="card-header bg-white d-flex justify-content-between align-items-center">
             <span class="fw-bold text-slate-800"><i class="bi bi-clock-history text-primary me-2"></i>Recent Class Attendance Logs</span>
             <a href="edit_attendance.php" class="btn btn-sm btn-outline-primary">
-                <i class="bi bi-pencil-square me-1"></i> Edit Past Records
+                <i class="bi bi-shield-check me-1"></i> Request Attendance Changes
             </a>
         </div>
         <div class="card-body p-0">
@@ -238,9 +238,7 @@ require_once __DIR__ . '/../includes/header.php';
                                 <td colspan="8" class="text-center py-4 text-muted">No attendance sessions recorded yet. Click "Take Attendance Now" above to begin!</td>
                             </tr>
                         <?php else: ?>
-                            <?php foreach ($recent_sessions as $sess): 
-                                $editable = can_edit_attendance($sess['created_at']);
-                            ?>
+                            <?php foreach ($recent_sessions as $sess): ?>
                                 <tr>
                                     <td><span class="badge bg-light text-dark border"><?= format_date($sess['attendance_date']) ?></span></td>
                                     <td><small class="text-muted"><i class="bi bi-clock me-1"></i><?= e($sess['time_slot']) ?></small></td>
@@ -250,15 +248,9 @@ require_once __DIR__ . '/../includes/header.php';
                                     <td><span class="text-warning fw-bold"><?= $sess['late_count'] ?></span></td>
                                     <td><span class="text-danger fw-bold"><?= $sess['absent_count'] ?></span></td>
                                     <td class="text-end">
-                                        <?php if ($editable): ?>
-                                            <a href="take_attendance.php?subject_id=<?= $sess['subject_id'] ?>&attendance_date=<?= $sess['attendance_date'] ?>&time_slot=<?= urlencode($sess['time_slot']) ?>" class="btn btn-sm btn-outline-primary" title="Edit Session">
-                                                <i class="bi bi-pencil"></i> Edit
-                                            </a>
-                                        <?php else: ?>
-                                            <span class="badge bg-light text-muted border" title="Locked after 24 hours">
-                                                <i class="bi bi-lock-fill me-1"></i>Locked
-                                            </span>
-                                        <?php endif; ?>
+                                        <a href="take_attendance.php?subject_id=<?= $sess['subject_id'] ?>&attendance_date=<?= $sess['attendance_date'] ?>&time_slot=<?= urlencode($sess['time_slot']) ?>" class="btn btn-sm btn-outline-primary" title="View session or request admin correction">
+                                            <i class="bi bi-shield-check me-1"></i>View / Request Change
+                                        </a>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>
