@@ -85,12 +85,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// Fetch semesters with subject counts
+// Fetch semesters with subject and student counts
 try {
     $stmt = $pdo->query("
         SELECT 
             s.*,
-            (SELECT COUNT(*) FROM subjects sub WHERE sub.semester_id = s.id) AS subject_count
+            (SELECT COUNT(*) FROM subjects sub WHERE sub.semester_id = s.id) AS subject_count,
+            (SELECT COUNT(*) FROM users u WHERE u.role = 'student' AND u.semester_id = s.id)
+            +
+            (
+                SELECT COUNT(DISTINCT u.id)
+                FROM subjects sub
+                JOIN subject_student ss ON ss.subject_id = sub.id
+                JOIN users u ON u.id = ss.student_id
+                WHERE sub.semester_id = s.id AND u.role = 'student' AND u.semester_id IS NULL
+            ) AS student_count
         FROM semesters s
         ORDER BY s.id ASC
     ");
@@ -132,6 +141,7 @@ require_once __DIR__ . '/../includes/header.php';
                             <th>Semester Name</th>
                             <th>Code</th>
                             <th>Linked Subjects</th>
+                            <th>Students</th>
                             <th>Created Date</th>
                             <th class="text-end">Actions</th>
                         </tr>
@@ -139,17 +149,26 @@ require_once __DIR__ . '/../includes/header.php';
                     <tbody>
                         <?php if (empty($semesters)): ?>
                             <tr>
-                                <td colspan="6" class="text-center py-4 text-muted">No semesters registered yet.</td>
+                                <td colspan="7" class="text-center py-4 text-muted">No semesters registered yet.</td>
                             </tr>
                         <?php else: ?>
                             <?php foreach ($semesters as $idx => $s): ?>
                                 <tr>
                                     <td><?= $idx + 1 ?></td>
-                                    <td><strong><?= e($s['name']) ?></strong></td>
+                                    <td>
+                                        <a href="semester_students.php?id=<?= (int)$s['id'] ?>" class="fw-bold text-decoration-none">
+                                            <?= e($s['name']) ?>
+                                            <i class="bi bi-arrow-up-right small ms-1"></i>
+                                        </a>
+                                    </td>
                                     <td><span class="badge bg-light text-primary border"><?= e($s['code']) ?></span></td>
                                     <td><span class="badge bg-secondary"><?= $s['subject_count'] ?> Subjects</span></td>
+                                    <td><span class="badge bg-primary"><?= $s['student_count'] ?> Students</span></td>
                                     <td><?= format_date($s['created_at']) ?></td>
                                     <td class="text-end">
+                                        <a href="semester_students.php?id=<?= (int)$s['id'] ?>" class="btn btn-sm btn-outline-success me-1" title="View Semester Details">
+                                            <i class="bi bi-eye"></i> View Details
+                                        </a>
                                         <button type="button" class="btn btn-sm btn-outline-primary me-1" 
                                             data-bs-toggle="modal" 
                                             data-bs-target="#editSemModal"

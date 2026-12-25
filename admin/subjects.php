@@ -27,6 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $subject_name  = clean_input($_POST['subject_name'] ?? '');
         $department_id = (int)($_POST['department_id'] ?? 0);
         $semester_id   = (int)($_POST['semester_id'] ?? 0);
+        $return_semester_id = (int)($_POST['return_semester_id'] ?? 0);
         $credit_hours  = (int)($_POST['credit_hours'] ?? 3);
 
         if (empty($subject_code) || empty($subject_name) || $department_id <= 0 || $semester_id <= 0) {
@@ -53,7 +54,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
             }
         }
-        header("Location: subjects.php");
+        if ($return_semester_id > 0) {
+            header("Location: semester_students.php?id={$return_semester_id}");
+        } else {
+            header("Location: subjects.php");
+        }
         exit;
     }
 
@@ -114,6 +119,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 // Fetch departments and semesters for select options
 $departments = $pdo->query("SELECT id, name, code FROM departments ORDER BY name ASC")->fetchAll();
 $semesters   = $pdo->query("SELECT id, name, code FROM semesters ORDER BY id ASC")->fetchAll();
+$selected_semester_id = (int)($_GET['semester_id'] ?? 0);
 
 // Fetch all subjects with Department, Semester, Assigned Teachers, Enrolled Count
 try {
@@ -243,6 +249,7 @@ require_once __DIR__ . '/../includes/header.php';
         <form action="subjects.php" method="POST" class="modal-content">
             <?= csrf_input() ?>
             <input type="hidden" name="action" value="create">
+            <input type="hidden" name="return_semester_id" value="<?= $selected_semester_id ?>">
             <div class="modal-header">
                 <h5 class="modal-title fw-bold"><i class="bi bi-plus-circle text-primary me-2"></i>Add New Subject</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -271,7 +278,9 @@ require_once __DIR__ . '/../includes/header.php';
                         <select name="semester_id" class="form-select" required>
                             <option value="">Select Semester</option>
                             <?php foreach ($semesters as $sem): ?>
-                                <option value="<?= $sem['id'] ?>"><?= e($sem['name']) ?></option>
+                            <option value="<?= $sem['id'] ?>" <?= $selected_semester_id === (int)$sem['id'] ? 'selected' : '' ?>>
+                                <?= e($sem['name']) ?>
+                            </option>
                             <?php endforeach; ?>
                         </select>
                     </div>
@@ -365,6 +374,12 @@ require_once __DIR__ . '/../includes/header.php';
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
+    const query = new URLSearchParams(window.location.search);
+    const addModal = document.getElementById('addSubjectModal');
+    if (query.get('open_add') === '1' && addModal) {
+        bootstrap.Modal.getOrCreateInstance(addModal).show();
+    }
+
     const editModal = document.getElementById('editSubjectModal');
     if (editModal) {
         editModal.addEventListener('show.bs.modal', function(event) {

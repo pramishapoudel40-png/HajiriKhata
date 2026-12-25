@@ -14,9 +14,10 @@ A full-stack, responsive, and secure **College Attendance Management System** bu
   - **Subjects / Courses**: Define course codes, names, credit hours, department, and semester links.
 - **User Management (CRUD)**:
   - **Teachers / Faculty**: Create and manage instructor profiles.
-  - **Students**: Register students with Roll Numbers, Emails, and Department assignments.
+  - **Students**: Register students with Roll Numbers, Emails, Department, and Semester assignments.
 - **Enrollment & Assignment**:
-  - **Student Enrollment**: Bulk and individual enrollment matrix to assign students to specific subjects.
+  - **Student Enrollment**: Bulk enrollment for existing students, or create and enroll a new student directly from a subject roster.
+  - **Semester Details**: Click a semester to view its subjects and student roster together; add a subject directly from the overview with that semester preselected.
   - **Teacher Assignment**: Assign faculty instructors to specific subjects.
 - **System-Wide Reports & Export**:
   - Filter attendance by Subject, Department, Student, Status, and Date Range.
@@ -66,10 +67,22 @@ A full-stack, responsive, and secure **College Attendance Management System** bu
 3. Open phpMyAdmin (`http://localhost/phpmyadmin/`) or MySQL CLI.
 4. For the initial setup, import [`schema.sql`](schema.sql). It creates `attendance_db` and seeds sample data.
 5. To import the latest database state shared through Git, import [`database_export.sql`](database_export.sql) instead.
-6. Open your web browser and navigate to:
+6. If upgrading an existing database, back it up and import [`migrations/add_student_semester.sql`](migrations/add_student_semester.sql) once.
+7. Open your web browser and navigate to:
    ```
    http://localhost/Attendence%20System/
    ```
+
+---
+
+## Adding Students to a Semester
+
+1. In **Semesters**, click the semester name or choose **View Details**.
+2. Choose **Add Student**, enter the student's details, and select the semester.
+3. The student appears in that semester's roster immediately.
+4. To include the student in attendance lists, use the subject links on the roster page and enroll the student in the relevant subjects.
+
+Semester assignment is stored separately from subject enrollment, so roster membership does not enroll the student into every subject. Existing records remain compatible: students without an explicit semester assignment continue to appear based on their current subject enrollments until an administrator assigns them a semester in **Students → Edit**.
 
 ---
 
@@ -120,6 +133,8 @@ Attendence System/
 │   ├── assign_teachers.php     # Teacher course assignments
 │   ├── reports.php             # Filterable attendance reports
 │   └── export.php              # CSV exporter
+├── migrations/
+│   └── add_student_semester.sql # Upgrade existing databases with student semester assignment
 ├── teacher/
 │   ├── dashboard.php           # Teacher summary & quick actions
 │   ├── take_attendance.php     # Interactive roll call sheet with quick toggles

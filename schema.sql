@@ -42,11 +42,13 @@ CREATE TABLE `users` (
     `full_name` VARCHAR(100) NOT NULL,
     `role` ENUM('admin', 'teacher', 'student') NOT NULL,
     `department_id` INT NULL,
+    `semester_id` INT NULL,
     `roll_no` VARCHAR(50) NULL UNIQUE,
     `phone` VARCHAR(20) NULL,
     `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    FOREIGN KEY (`department_id`) REFERENCES `departments`(`id`) ON DELETE SET NULL
+    FOREIGN KEY (`department_id`) REFERENCES `departments`(`id`) ON DELETE SET NULL,
+    FOREIGN KEY (`semester_id`) REFERENCES `semesters`(`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- 4. Subjects Table
@@ -161,20 +163,20 @@ INSERT INTO `semesters` (`id`, `name`, `code`) VALUES
 -- student123: $2y$12$P/X.fNE9Bs8VudRR5vUsJON7KOorVJ2JDiOYOb/wQczpD5k7C1zPy
 
 -- Insert Users (1 Admin, 2 Teachers, 5 Students)
-INSERT INTO `users` (`id`, `username`, `email`, `password`, `full_name`, `role`, `department_id`, `roll_no`, `phone`) VALUES
+INSERT INTO `users` (`id`, `username`, `email`, `password`, `full_name`, `role`, `department_id`, `semester_id`, `roll_no`, `phone`) VALUES
 -- Admin (ID: 1)
-(1, 'admin', 'admin@college.edu', '$2y$12$Zw6tAGqvfQVr.yugrkFXqO5cR0m71JbCXTIAbTJzpKLKWjBDuBJDy', 'System Administrator', 'admin', 1, NULL, '+1-555-0100'),
+(1, 'admin', 'admin@college.edu', '$2y$12$Zw6tAGqvfQVr.yugrkFXqO5cR0m71JbCXTIAbTJzpKLKWjBDuBJDy', 'System Administrator', 'admin', 1, NULL, NULL, '+1-555-0100'),
 
 -- Teachers (ID: 2, 3)
-(2, 'teacher1', 'teacher1@college.edu', '$2y$12$I1cJ.t5T1825DrJ7HRvEA.ffbrG0YZ.zdMLUA1Nv/knw84n0ZffY.', 'Prof. John Smith', 'teacher', 1, NULL, '+1-555-0101'),
-(3, 'teacher2', 'teacher2@college.edu', '$2y$12$I1cJ.t5T1825DrJ7HRvEA.ffbrG0YZ.zdMLUA1Nv/knw84n0ZffY.', 'Dr. Sarah Johnson', 'teacher', 1, NULL, '+1-555-0102'),
+(2, 'teacher1', 'teacher1@college.edu', '$2y$12$I1cJ.t5T1825DrJ7HRvEA.ffbrG0YZ.zdMLUA1Nv/knw84n0ZffY.', 'Prof. John Smith', 'teacher', 1, NULL, NULL, '+1-555-0101'),
+(3, 'teacher2', 'teacher2@college.edu', '$2y$12$I1cJ.t5T1825DrJ7HRvEA.ffbrG0YZ.zdMLUA1Nv/knw84n0ZffY.', 'Dr. Sarah Johnson', 'teacher', 1, NULL, NULL, '+1-555-0102'),
 
 -- Students (ID: 4, 5, 6, 7, 8)
-(4, 'student1', 'student1@college.edu', '$2y$12$P/X.fNE9Bs8VudRR5vUsJON7KOorVJ2JDiOYOb/wQczpD5k7C1zPy', 'Alex Brown', 'student', 1, 'CS-2024-01', '+1-555-0201'),
-(5, 'student2', 'student2@college.edu', '$2y$12$P/X.fNE9Bs8VudRR5vUsJON7KOorVJ2JDiOYOb/wQczpD5k7C1zPy', 'Emily Davis', 'student', 1, 'CS-2024-02', '+1-555-0202'),
-(6, 'student3', 'student3@college.edu', '$2y$12$P/X.fNE9Bs8VudRR5vUsJON7KOorVJ2JDiOYOb/wQczpD5k7C1zPy', 'Michael Wilson', 'student', 1, 'CS-2024-03', '+1-555-0203'),
-(7, 'student4', 'student4@college.edu', '$2y$12$P/X.fNE9Bs8VudRR5vUsJON7KOorVJ2JDiOYOb/wQczpD5k7C1zPy', 'Jessica Taylor', 'student', 1, 'CS-2024-04', '+1-555-0204'),
-(8, 'student5', 'student5@college.edu', '$2y$12$P/X.fNE9Bs8VudRR5vUsJON7KOorVJ2JDiOYOb/wQczpD5k7C1zPy', 'David Anderson', 'student', 1, 'CS-2024-05', '+1-555-0205');
+(4, 'student1', 'student1@college.edu', '$2y$12$P/X.fNE9Bs8VudRR5vUsJON7KOorVJ2JDiOYOb/wQczpD5k7C1zPy', 'Alex Brown', 'student', 1, 1, 'CS-2024-01', '+1-555-0201'),
+(5, 'student2', 'student2@college.edu', '$2y$12$P/X.fNE9Bs8VudRR5vUsJON7KOorVJ2JDiOYOb/wQczpD5k7C1zPy', 'Emily Davis', 'student', 1, 1, 'CS-2024-02', '+1-555-0202'),
+(6, 'student3', 'student3@college.edu', '$2y$12$P/X.fNE9Bs8VudRR5vUsJON7KOorVJ2JDiOYOb/wQczpD5k7C1zPy', 'Michael Wilson', 'student', 1, 1, 'CS-2024-03', '+1-555-0203'),
+(7, 'student4', 'student4@college.edu', '$2y$12$P/X.fNE9Bs8VudRR5vUsJON7KOorVJ2JDiOYOb/wQczpD5k7C1zPy', 'Jessica Taylor', 'student', 1, 1, 'CS-2024-04', '+1-555-0204'),
+(8, 'student5', 'student5@college.edu', '$2y$12$P/X.fNE9Bs8VudRR5vUsJON7KOorVJ2JDiOYOb/wQczpD5k7C1zPy', 'David Anderson', 'student', 1, 1, 'CS-2024-05', '+1-555-0205');
 
 -- Insert Subjects
 INSERT INTO `subjects` (`id`, `subject_code`, `subject_name`, `department_id`, `semester_id`, `credit_hours`) VALUES

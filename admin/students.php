@@ -29,16 +29,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $email         = strtolower(clean_input($_POST['email'] ?? ''));
         $password      = $_POST['password'] ?? 'student123';
         $department_id = !empty($_POST['department_id']) ? (int)$_POST['department_id'] : null;
+        $semester_id   = (int)($_POST['semester_id'] ?? 0);
         $phone         = clean_input($_POST['phone'] ?? '');
 
-        if (empty($full_name) || empty($roll_no) || empty($username) || empty($email) || empty($password)) {
-            set_flash("Please fill in all mandatory fields.", "danger");
+        if (empty($full_name) || empty($roll_no) || empty($username) || empty($email) || empty($password) || $semester_id <= 0) {
+            set_flash("Please fill in all mandatory fields and select a semester.", "danger");
         } else {
             try {
                 $hash = password_hash($password, PASSWORD_DEFAULT);
                 $stmt = $pdo->prepare("
-                    INSERT INTO users (username, email, password, full_name, role, department_id, roll_no, phone)
-                    VALUES (:user, :email, :pass, :name, 'student', :dept, :roll, :phone)
+                    INSERT INTO users (username, email, password, full_name, role, department_id, semester_id, roll_no, phone)
+                    VALUES (:user, :email, :pass, :name, 'student', :dept, :semester, :roll, :phone)
                 ");
                 $stmt->execute([
                     ':user'  => $username,
@@ -46,6 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     ':pass'  => $hash,
                     ':name'  => $full_name,
                     ':dept'  => $department_id,
+                    ':semester' => $semester_id,
                     ':roll'  => $roll_no,
                     ':phone' => $phone
                 ]);
@@ -70,9 +72,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $email         = strtolower(clean_input($_POST['email'] ?? ''));
         $password      = $_POST['password'] ?? '';
         $department_id = !empty($_POST['department_id']) ? (int)$_POST['department_id'] : null;
+        $semester_id   = (int)($_POST['semester_id'] ?? 0);
         $phone         = clean_input($_POST['phone'] ?? '');
 
-        if ($id <= 0 || empty($full_name) || empty($roll_no) || empty($username) || empty($email)) {
+        if ($id <= 0 || empty($full_name) || empty($roll_no) || empty($username) || empty($email) || $semester_id <= 0) {
             set_flash("Invalid student details submitted.", "danger");
         } else {
             try {
@@ -80,7 +83,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $hash = password_hash($password, PASSWORD_DEFAULT);
                     $stmt = $pdo->prepare("
                         UPDATE users 
-                        SET username = :user, email = :email, password = :pass, full_name = :name, department_id = :dept, roll_no = :roll, phone = :phone
+                        SET username = :user, email = :email, password = :pass, full_name = :name, department_id = :dept, semester_id = :semester, roll_no = :roll, phone = :phone
                         WHERE id = :id AND role = 'student'
                     ");
                     $stmt->execute([
@@ -89,6 +92,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         ':pass'  => $hash,
                         ':name'  => $full_name,
                         ':dept'  => $department_id,
+                        ':semester' => $semester_id,
                         ':roll'  => $roll_no,
                         ':phone' => $phone,
                         ':id'    => $id
@@ -96,7 +100,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 } else {
                     $stmt = $pdo->prepare("
                         UPDATE users 
-                        SET username = :user, email = :email, full_name = :name, department_id = :dept, roll_no = :roll, phone = :phone
+                        SET username = :user, email = :email, full_name = :name, department_id = :dept, semester_id = :semester, roll_no = :roll, phone = :phone
                         WHERE id = :id AND role = 'student'
                     ");
                     $stmt->execute([
@@ -104,6 +108,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         ':email' => $email,
                         ':name'  => $full_name,
                         ':dept'  => $department_id,
+                        ':semester' => $semester_id,
                         ':roll'  => $roll_no,
                         ':phone' => $phone,
                         ':id'    => $id
@@ -140,6 +145,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 // Fetch departments for dropdown
 $departments = $pdo->query("SELECT id, name, code FROM departments ORDER BY name ASC")->fetchAll();
+$semesters = $pdo->query("SELECT id, name, code FROM semesters ORDER BY id ASC")->fetchAll();
+$selected_semester_id = (int)($_GET['semester_id'] ?? 0);
 
 // Fetch all students with department and attendance stats
 try {
@@ -148,11 +155,13 @@ try {
             u.*,
             d.name AS department_name,
             d.code AS department_code,
+            sem.name AS semester_name,
             (SELECT COUNT(*) FROM subject_student ss WHERE ss.student_id = u.id) AS enrolled_subjects_count,
             (SELECT COUNT(*) FROM attendance a WHERE a.student_id = u.id) AS total_classes,
             (SELECT COUNT(*) FROM attendance a WHERE a.student_id = u.id AND a.status IN ('Present', 'Late')) AS attended_classes
         FROM users u
         LEFT JOIN departments d ON u.department_id = d.id
+        LEFT JOIN semesters sem ON sem.id = u.semester_id
         WHERE u.role = 'student'
         ORDER BY u.roll_no ASC, u.full_name ASC
     ");
@@ -169,7 +178,7 @@ require_once __DIR__ . '/../includes/header.php';
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
         <div>
             <h3 class="fw-bold text-slate-900 mb-1">Students Directory</h3>
-            <p class="text-muted mb-0">Manage registered students, roll numbers, department assignments, and attendance standing.</p>
+            <p class="text-muted mb-0">Manage student profiles, semester assignments, subject enrollment, and attendance standing.</p>
         </div>
         <div class="d-flex gap-2">
             <a href="assign_students.php" class="btn btn-outline-primary">
@@ -197,7 +206,7 @@ require_once __DIR__ . '/../includes/header.php';
                         <tr>
                             <th>Roll Number</th>
                             <th>Student Name</th>
-                            <th>Department</th>
+                            <th>Department / Semester</th>
                             <th>Email / Contact</th>
                             <th>Enrolled</th>
                             <th>Attendance %</th>
@@ -234,6 +243,7 @@ require_once __DIR__ . '/../includes/header.php';
                                         <?php else: ?>
                                             <span class="text-muted small">Unassigned</span>
                                         <?php endif; ?>
+                                        <div class="small text-muted"><?= e($s['semester_name'] ?? 'Semester not assigned') ?></div>
                                     </td>
                                     <td>
                                         <div><?= e($s['email']) ?></div>
@@ -260,6 +270,7 @@ require_once __DIR__ . '/../includes/header.php';
                                             data-user="<?= e($s['username']) ?>"
                                             data-email="<?= e($s['email']) ?>"
                                             data-dept="<?= $s['department_id'] ?>"
+                                            data-semester="<?= $s['semester_id'] ?>"
                                             data-phone="<?= e($s['phone'] ?? '') ?>"
                                             title="Edit Student">
                                             <i class="bi bi-pencil"></i>
@@ -335,6 +346,18 @@ require_once __DIR__ . '/../includes/header.php';
                         <?php endforeach; ?>
                     </select>
                 </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Semester <span class="text-danger">*</span></label>
+                    <select name="semester_id" class="form-select" required>
+                        <option value="">Select Semester</option>
+                        <?php foreach ($semesters as $semester): ?>
+                            <option value="<?= (int)$semester['id'] ?>" <?= $selected_semester_id === (int)$semester['id'] ? 'selected' : '' ?>>
+                                <?= e($semester['name']) ?> (<?= e($semester['code']) ?>)
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                    <small class="text-muted">Subject enrollment for attendance is managed separately.</small>
+                </div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
@@ -395,6 +418,15 @@ require_once __DIR__ . '/../includes/header.php';
                         <?php endforeach; ?>
                     </select>
                 </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Semester <span class="text-danger">*</span></label>
+                    <select name="semester_id" id="edit_student_semester" class="form-select" required>
+                        <option value="">Select Semester</option>
+                        <?php foreach ($semesters as $semester): ?>
+                            <option value="<?= (int)$semester['id'] ?>"><?= e($semester['name']) ?> (<?= e($semester['code']) ?>)</option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
@@ -439,6 +471,7 @@ document.addEventListener('DOMContentLoaded', function() {
             document.getElementById('edit_student_user').value = button.getAttribute('data-user');
             document.getElementById('edit_student_email').value = button.getAttribute('data-email');
             document.getElementById('edit_student_dept').value = button.getAttribute('data-dept') || '';
+            document.getElementById('edit_student_semester').value = button.getAttribute('data-semester') || '';
             document.getElementById('edit_student_phone').value = button.getAttribute('data-phone');
         });
     }

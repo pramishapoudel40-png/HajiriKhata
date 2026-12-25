@@ -170,7 +170,7 @@ require_once __DIR__ . '/../includes/header.php';
                 <i class="bi bi-person-gear me-1"></i> Subject Assignments
             </a>
             <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addTeacherModal">
-                <i class="bi bi-plus-lg me-1"></i> Add Faculty
+                <i class="bi bi-plus-lg me-1"></i> Add New Teacher
             </button>
         </div>
     </div>
@@ -270,7 +270,7 @@ require_once __DIR__ . '/../includes/header.php';
             <?= csrf_input() ?>
             <input type="hidden" name="action" value="create">
             <div class="modal-header">
-                <h5 class="modal-title fw-bold"><i class="bi bi-person-plus text-primary me-2"></i>Add Faculty Member</h5>
+                <h5 class="modal-title fw-bold"><i class="bi bi-person-plus text-primary me-2"></i>Add New Teacher</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">

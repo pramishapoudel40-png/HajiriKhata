@@ -38,6 +38,67 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
+    if ($action === 'create_and_enroll') {
+        $full_name = clean_input($_POST['full_name'] ?? '');
+        $roll_no = strtoupper(clean_input($_POST['roll_no'] ?? ''));
+        $username = strtolower(clean_input($_POST['username'] ?? ''));
+        $email = strtolower(clean_input($_POST['email'] ?? ''));
+        $password = $_POST['password'] ?? '';
+        $phone = clean_input($_POST['phone'] ?? '');
+
+        if ($subject_id <= 0 || empty($full_name) || empty($roll_no) || empty($username) || empty($email) || empty($password)) {
+            set_flash("Complete all required student details before adding them.", "danger");
+        } else {
+            try {
+                $stmt = $pdo->prepare("SELECT department_id, semester_id, subject_code FROM subjects WHERE id = :id");
+                $stmt->execute([':id' => $subject_id]);
+                $subject_assignment = $stmt->fetch();
+
+                if (!$subject_assignment) {
+                    set_flash("The selected subject could not be found.", "danger");
+                } else {
+                    $pdo->beginTransaction();
+
+                    $stmt = $pdo->prepare("
+                        INSERT INTO users (username, email, password, full_name, role, department_id, semester_id, roll_no, phone)
+                        VALUES (:username, :email, :password, :full_name, 'student', :department_id, :semester_id, :roll_no, :phone)
+                    ");
+                    $stmt->execute([
+                        ':username' => $username,
+                        ':email' => $email,
+                        ':password' => password_hash($password, PASSWORD_DEFAULT),
+                        ':full_name' => $full_name,
+                        ':department_id' => $subject_assignment['department_id'],
+                        ':semester_id' => $subject_assignment['semester_id'],
+                        ':roll_no' => $roll_no,
+                        ':phone' => $phone
+                    ]);
+
+                    $student_id = (int)$pdo->lastInsertId();
+                    $stmt = $pdo->prepare("INSERT INTO subject_student (subject_id, student_id) VALUES (:subject_id, :student_id)");
+                    $stmt->execute([
+                        ':subject_id' => $subject_id,
+                        ':student_id' => $student_id
+                    ]);
+
+                    $pdo->commit();
+                    set_flash("Student '{$full_name}' was added and enrolled in {$subject_assignment['subject_code']}.", "success");
+                }
+            } catch (PDOException $e) {
+                if ($pdo->inTransaction()) {
+                    $pdo->rollBack();
+                }
+                if ($e->getCode() == 23000) {
+                    set_flash("Roll Number, Username, or Email already exists in the system.", "danger");
+                } else {
+                    set_flash("Error adding and enrolling student: " . $e->getMessage(), "danger");
+                }
+            }
+        }
+        header("Location: assign_students.php?subject_id={$subject_id}");
+        exit;
+    }
+
     if ($action === 'bulk_enroll') {
         $student_ids = $_POST['student_ids'] ?? [];
         if (!empty($student_ids) && $subject_id > 0) {
@@ -225,18 +286,23 @@ require_once __DIR__ . '/../includes/header.php';
                         <span class="fw-bold text-primary">
                             <i class="bi bi-person-plus-fill me-2"></i>Available Students (<?= count($available_students) ?>)
                         </span>
-                        <?php if (!empty($available_students)): ?>
-                            <button type="submit" class="btn btn-sm btn-primary">
-                                <i class="bi bi-check-lg me-1"></i> Enroll Selected
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#addEnrollStudentModal">
+                                <i class="bi bi-person-plus me-1"></i> Add &amp; Enroll
                             </button>
-                        <?php endif; ?>
+                            <?php if (!empty($available_students)): ?>
+                                <button type="submit" class="btn btn-sm btn-primary">
+                                    <i class="bi bi-check-lg me-1"></i> Enroll Selected
+                                </button>
+                            <?php endif; ?>
+                        </div>
                     </div>
 
                     <div class="card-body p-0">
                         <?php if (empty($available_students)): ?>
                             <div class="p-4 text-center text-muted">
                                 <i class="bi bi-check-circle fs-2 text-success d-block mb-2"></i>
-                                All eligible students are already enrolled in this subject!
+                                All existing students are already enrolled. You can still add a new student above.
                             </div>
                         <?php else: ?>
                             <div class="p-2.5 bg-light border-bottom d-flex justify-content-between align-items-center">
@@ -284,6 +350,62 @@ require_once __DIR__ . '/../includes/header.php';
     </div>
     <?php endif; ?>
 </div>
+
+<?php if ($current_subject): ?>
+<div class="modal fade" id="addEnrollStudentModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <form action="assign_students.php" method="POST" class="modal-content">
+            <?= csrf_input() ?>
+            <input type="hidden" name="action" value="create_and_enroll">
+            <input type="hidden" name="subject_id" value="<?= (int)$subject_id ?>">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold"><i class="bi bi-person-plus text-primary me-2"></i>Add &amp; Enroll Student</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="small text-muted">
+                    This student will be assigned to <?= e($current_subject['dept_name']) ?>,
+                    <?= e($current_subject['sem_name']) ?> and enrolled in
+                    <?= e($current_subject['subject_code']) ?>.
+                </p>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Full Name <span class="text-danger">*</span></label>
+                    <input type="text" name="full_name" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Roll Number <span class="text-danger">*</span></label>
+                    <input type="text" name="roll_no" class="form-control" required style="text-transform: uppercase;">
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-semibold">Username <span class="text-danger">*</span></label>
+                        <input type="text" name="username" class="form-control" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-semibold">Email <span class="text-danger">*</span></label>
+                        <input type="email" name="email" class="form-control" required>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-semibold">Password <span class="text-danger">*</span></label>
+                        <input type="password" name="password" class="form-control" value="student123" required>
+                        <small class="text-muted">Default: <code>student123</code></small>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-semibold">Phone Number</label>
+                        <input type="text" name="phone" class="form-control">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary">Create &amp; Enroll</button>
+            </div>
+        </form>
+    </div>
+</div>
+<?php endif; ?>
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
